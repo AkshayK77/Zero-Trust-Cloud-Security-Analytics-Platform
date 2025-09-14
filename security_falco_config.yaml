@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: security-platform
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: falco-rules
+  namespace: security-platform
+data:
+  custom_rules.yaml: |
+    - rule: Write below etc
+      desc: Detect any write to files below /etc
+      condition: evt.type = openat and fd.name startswith /etc and evt.arg.flags contains O_WRONLY
+      output: "File below /etc opened for writing (user=%user.name file=%fd.name command=%proc.cmdline)"
+      priority: WARNING
+      tags: [filesystem, mitre_persistence]
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: falco
+  namespace: security-platform
+spec:
+  selector:
+    matchLabels:
+      app: falco
+  template:
+    metadata:
+      labels:
+        app: falco
+    spec:
+      serviceAccountName: security-admin
+      containers:
+        - name: falco
+          image: falcosecurity/falco:latest
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - mountPath: /host/dev
+              name: dev-fs
+            - mountPath: /host/proc
+              name: proc-fs
+              readOnly: true
+            - mountPath: /host/etc
+              name: etc-fs
+              readOnly: true
+            - mountPath: /etc/falco
+              name: falco-rules
+      volumes:
+        - name: dev-fs
+          hostPath:
+            path: /dev
+        - name: proc-fs
+          hostPath:
+            path: /proc
+        - name: etc-fs
+          hostPath:
+            path: /etc
+        - name: falco-rules
+          configMap:
+            name: falco-rules

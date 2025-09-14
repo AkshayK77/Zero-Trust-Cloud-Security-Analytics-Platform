@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml-threat-detection
+  namespace: security-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ml-threat-detection
+  template:
+    metadata:
+      labels:
+        app: ml-threat-detection
+    spec:
+      containers:
+        - name: ml-threat-detection
+          image: ml-threat-detection:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ml-threat-detection
+  namespace: security-platform
+spec:
+  selector:
+    app: ml-threat-detection
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080

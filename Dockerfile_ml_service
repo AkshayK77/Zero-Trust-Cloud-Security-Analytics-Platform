@@ -1,0 +1,9 @@
+FROM python:3.10-slim
+WORKDIR /app
+COPY requirements_ml.txt .
+RUN pip install --no-cache-dir -r requirements_ml.txt
+RUN pip install fastapi uvicorn joblib scikit-learn numpy
+COPY threat_detection_service.py .
+COPY anomaly_model.joblib .
+EXPOSE 8080
+CMD ["python", "threat_detection_service.py"]

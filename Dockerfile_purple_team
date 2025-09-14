@@ -1,0 +1,6 @@
+FROM python:3.10-slim
+WORKDIR /app
+RUN pip install fastapi uvicorn
+COPY purple_team_service.py .
+EXPOSE 8081
+CMD ["python", "purple_team_service.py"]

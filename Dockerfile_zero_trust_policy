@@ -1,0 +1,7 @@
+FROM python:3.10-slim
+WORKDIR /app
+RUN pip install fastapi uvicorn pyyaml PyJWT python-multipart
+COPY zero_trust_policy_service.py .
+COPY policy_bundle.yaml .
+EXPOSE 8082
+CMD ["python", "zero_trust_policy_service.py"]

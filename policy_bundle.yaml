@@ -1,0 +1,10 @@
+policies:
+  - resource: db-prod
+    allowed_roles: ["admin"]
+    max_duration: 3600
+  - resource: reports
+    allowed_roles: ["admin", "analyst"]
+    max_duration: 1800
+  - resource: guest-dashboard
+    allowed_roles: ["guest", "analyst", "admin"]
+    max_duration: 600
